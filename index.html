@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>🌸 مغامرة عيد ميلاد أسماء 🎂</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Comfortaa:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Phaser.js -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Nunito', 'Arial', sans-serif;
+            background: linear-gradient(180deg, #A8D8EA 0%, #FFE4EC 50%, #FFD4DC 100%);
+            touch-action: none;
+        }
+
+        /* ==================== START SCREEN ==================== */
+        #start-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #A8D8EA 0%, #FFE4EC 50%, #FFD4DC 100%);
+            padding: 20px;
+        }
+
+        #start-screen.hidden {
+            display: none;
+        }
+
+        .start-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,228,236,0.9));
+            border-radius: 30px;
+            padding: 30px 25px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(244, 143, 177, 0.3);
+            border: 3px solid rgba(255,183,197,0.5);
+        }
+
+        .hearts-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .heart {
+            font-size: 28px;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .heart:nth-child(2) { animation-delay: 0.15s; }
+        .heart:nth-child(3) { animation-delay: 0.3s; }
+        .heart:nth-child(4) { animation-delay: 0.45s; }
+        .heart:nth-child(5) { animation-delay: 0.6s; }
+
+        .sparkle-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .start-title {
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #E91E63, #F48FB1, #FFB7C5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .start-subtitle {
+            font-size: 18px;
+            color: #5D4037;
+            margin-bottom: 10px;
+        }
+
+        .birthday-name {
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #E91E63;
+            margin-bottom: 15px;
+        }
+
+        .start-description {
+            font-size: 16px;
+            color: #5D4037;
+            opacity: 0.8;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .controls-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: rgba(255,183,197,0.2);
+            border: 2px solid rgba(255,183,197,0.3);
+            border-radius: 15px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #5D4037;
+        }
+
+        .start-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 40px;
+            font-size: 20px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            color: white;
+            background: linear-gradient(135deg, #FFB7C5, #F48FB1, #E91E63);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(233, 30, 99, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .start-btn:hover, .start-btn:active {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(233, 30, 99, 0.5);
+        }
+
+        .music-hint {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #5D4037;
+            opacity: 0.7;
+        }
+
+        /* Music Setup on Start Screen */
+        .music-setup {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255,183,197,0.15);
+            border: 2px solid rgba(255,183,197,0.3);
+            border-radius: 15px;
+        }
+
+        .music-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #5D4037;
+            margin-bottom: 10px;
+            direction: rtl;
+        }
+
+        .music-input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 14px;
+            border: 2px solid #FFD4DC;
+            border-radius: 10px;
+            outline: none;
+            direction: ltr;
+            transition: border-color 0.3s;
+        }
+
+        .music-input:focus {
+            border-color: #F48FB1;
+        }
+
+        .music-input::placeholder {
+            color: #ccc;
+        }
+
+        .music-status {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #4CAF50;
+            min-height: 18px;
+        }
+
+        /* ==================== GAME CONTAINER ==================== */
+        #game-container {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+
+        #game-container.hidden {
+            display: none;
+        }
+
+        #game-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* ==================== ANALOG JOYSTICK ==================== */
+        #joystick-container {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 100;
+            display: none;
+            pointer-events: auto;
+        }
+
+        #joystick-container.visible {
+            display: block;
+        }
+
+        .joystick-base {
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.85), rgba(255,228,236,0.75));
+            border: 4px solid rgba(255,183,197,0.6);
+            border-radius: 50%;
+            box-shadow: 
+                0 8px 32px rgba(233, 30, 99, 0.2),
+                inset 0 4px 12px rgba(255,255,255,0.5),
+                inset 0 -4px 12px rgba(244, 143, 177, 0.2);
+            position: relative;
+            touch-action: none;
+        }
+
+        .joystick-base::before {
+            content: '';
+            position: absolute;
+            inset: 15px;
+            border: 2px dashed rgba(233, 30, 99, 0.15);
+            border-radius: 50%;
+        }
+
+        .joystick-thumb {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #FFB7C5, #F48FB1);
+            border: 3px solid rgba(255,255,255,0.7);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 
+                0 6px 20px rgba(233, 30, 99, 0.35),
+                inset 0 2px 8px rgba(255,255,255,0.4);
+            transition: box-shadow 0.2s;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .joystick-thumb:active {
+            cursor: grabbing;
+            box-shadow: 
+                0 4px 15px rgba(233, 30, 99, 0.5),
+                inset 0 2px 8px rgba(255,255,255,0.4);
+        }
+
+        .joystick-thumb::after {
+            content: '↔';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+            color: white;
+            opacity: 0.8;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        /* ==================== ACTION BUTTON ==================== */
+        #action-btn-container {
+            position: fixed;
+            bottom: 50px;
+            right: 30px;
+            z-index: 100;
+            display: none;
+        }
+
+        #action-btn-container.visible {
+            display: block;
+        }
+
+        .action-btn {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(145deg, #FFB7C5, #F48FB1);
+            border: 4px solid rgba(255,255,255,0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            box-shadow: 
+                0 8px 25px rgba(233, 30, 99, 0.4),
+                inset 0 2px 8px rgba(255,255,255,0.3);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+            touch-action: manipulation;
+        }
+
+        .action-btn:active, .action-btn.pressed {
+            transform: scale(0.85);
+            background: linear-gradient(145deg, #F48FB1, #E91E63);
+            box-shadow: 
+                0 4px 15px rgba(233, 30, 99, 0.6),
+                inset 0 2px 8px rgba(255,255,255,0.3);
+        }
+
+        .action-btn.pressed::after {
+            content: '✨';
+            position: absolute;
+            font-size: 20px;
+            animation: buttonSparkle 0.3s ease-out;
+        }
+
+        @keyframes buttonSparkle {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        /* ==================== COOKIE STICKERS ==================== */
+        .cookie-sticker {
+            position: fixed;
+            font-size: 40px;
+            pointer-events: none;
+            z-index: 95;
+            animation: cookieFly 1.5s ease-out forwards;
+        }
+
+        @keyframes cookieFly {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2) rotate(180deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0.8) rotate(360deg) translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        /* ==================== MESSAGE POPUP ==================== */
+        #message-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 150;
+            background: linear-gradient(135deg, hsl(350 80% 97%), hsl(350 80% 94%));
+            border-radius: 24px;
+            padding: 25px 30px;
+            max-width: 90vw;
+            width: 380px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(233, 30, 99, 0.3);
+            border: 3px solid hsl(350 76% 85%);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s, visibility 0.4s, transform 0.4s;
+        }
+
+        #message-popup.visible {
+            opacity: 1;
+            visibility: visible;
+            animation: popIn 0.5s ease-out;
+        }
+
+        .popup-hearts {
+            position: absolute;
+            font-size: 24px;
+        }
+
+        .popup-hearts.top-left { top: -12px; left: -12px; }
+        .popup-hearts.top-right { top: -10px; right: -10px; font-size: 20px; }
+        .popup-hearts.bottom-right { bottom: -10px; right: -12px; }
+
+        .popup-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #5D4037;
+            line-height: 1.7;
+            direction: rtl;
+        }
+
+        .popup-sparkles {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+            font-size: 18px;
+        }
+
+        /* ==================== SETTINGS BUTTON ==================== */
+        #settings-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 120;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,228,236,0.9));
+            border: 2px solid hsl(350 76% 85%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(233, 30, 99, 0.2);
+            transition: transform 0.3s;
+        }
+
+        #settings-btn:hover, #settings-btn:active {
+            transform: scale(1.1);
+        }
+
+        #settings-btn.hidden {
+            display: none;
+        }
+
+        /* ==================== SETTINGS PANEL ==================== */
+        #settings-panel {
+            position: fixed;
+            inset: 0;
+            z-index: 180;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        #settings-panel.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .settings-card {
+            background: linear-gradient(135deg, #fff, #fff8f9);
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 400px;
+            width: 100%;
+            border: 2px solid hsl(350 76% 85%);
+        }
+
+        .settings-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .settings-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 10px;
+            direction: rtl;
+        }
+
+        .settings-input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 14px;
+            border: 2px solid #FFD4DC;
+            border-radius: 12px;
+            outline: none;
+            direction: ltr;
+            transition: border-color 0.3s;
+        }
+
+        .settings-input:focus {
+            border-color: #F48FB1;
+        }
+
+        .settings-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .settings-cancel {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .settings-cancel:hover {
+            background: #f5f5f5;
+        }
+
+        .settings-save {
+            padding: 12px 25px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #FFB7C5, #F48FB1);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .settings-save:hover {
+            transform: scale(1.05);
+        }
+
+        /* ==================== YOUTUBE PLAYER ==================== */
+        #youtube-container {
+            position: fixed;
+            top: 70px;
+            right: 15px;
+            z-index: 250;
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,228,236,0.95));
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 10px 40px rgba(233, 30, 99, 0.2);
+            border: 2px solid hsl(350 76% 85%);
+            display: none;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        #youtube-container.visible {
+            display: block;
+        }
+
+        #youtube-container.ending-mode {
+            top: auto;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(30, 30, 50, 0.9);
+            border-color: rgba(255, 183, 197, 0.5);
+        }
+
+        .youtube-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        #youtube-container.ending-mode .youtube-header {
+            color: #FFB7C5;
+        }
+
+        #youtube-iframe {
+            border-radius: 8px;
+            width: 200px;
+            height: 50px;
+        }
+
+        /* Hidden audio player - keeps playing even when UI is hidden */
+        #youtube-audio-container {
+            position: fixed;
+            bottom: -200px;
+            left: -200px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        #music-toggle {
+            position: fixed;
+            top: 70px;
+            right: 15px;
+            z-index: 255;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #FFB7C5, #F48FB1);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(244, 143, 177, 0.4);
+            transition: all 0.3s;
+        }
+
+        #music-toggle.hidden {
+            display: none;
+        }
+
+        #music-toggle.ending-mode {
+            top: auto;
+            bottom: 90px;
+            right: 20px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+        }
+
+        #music-toggle.playing {
+            animation: musicPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* ==================== AREA NAME DISPLAY ==================== */
+        #area-name {
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            padding: 10px 25px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #E91E63;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            opacity: 0;
+            transition: opacity 0.5s;
+            white-space: nowrap;
+        }
+
+        #area-name.visible {
+            opacity: 1;
+        }
+
+        /* ==================== ENDING CELEBRATION ==================== */
+        #ending-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #ending-screen.visible {
+            display: flex;
+        }
+
+        .ending-content {
+            text-align: center;
+            max-width: 500px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .ending-hearts {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .ending-hearts span {
+            font-size: 32px;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .ending-card {
+            background: linear-gradient(135deg, rgba(255,183,197,0.2), rgba(255,212,220,0.1));
+            border-radius: 30px;
+            padding: 40px 30px;
+            border: 2px solid rgba(255,183,197,0.3);
+            box-shadow: 0 0 60px rgba(255,183,197,0.3);
+        }
+
+        .ending-title {
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFB7C5, #FF69B4, #FFD700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            text-shadow: 0 0 40px rgba(255,183,197,0.5);
+        }
+
+        .ending-name {
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: #FFD700;
+            text-shadow: 0 0 30px rgba(255,215,0,0.5);
+            margin-bottom: 20px;
+        }
+
+        .ending-message {
+            font-size: 18px;
+            color: #FFE4EC;
+            line-height: 1.8;
+            direction: rtl;
+        }
+
+        .ending-emojis {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            font-size: 32px;
+        }
+
+        .ending-emojis span {
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .ending-emojis span:nth-child(2) { animation-delay: 0.1s; }
+        .ending-emojis span:nth-child(3) { animation-delay: 0.2s; }
+        .ending-emojis span:nth-child(4) { animation-delay: 0.3s; }
+        .ending-emojis span:nth-child(5) { animation-delay: 0.4s; }
+
+        .ending-replay {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #FFB7C5;
+            opacity: 0.7;
+        }
+
+        /* Fireworks */
+        .firework {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: fireworkBurst 1.5s ease-out forwards;
+        }
+
+        /* Stars background for ending */
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        /* ==================== ANIMATIONS ==================== */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes fireworkBurst {
+            0% { transform: scale(0); opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        @keyframes petalFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Falling petals on start screen */
+        .falling-petal {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #FFB7C5;
+            border-radius: 50% 0 50% 50%;
+            opacity: 0.6;
+            animation: petalFall linear infinite;
+            pointer-events: none;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 480px) {
+            .start-title { font-size: 24px; }
+            .birthday-name { font-size: 28px; }
+            .start-description { font-size: 14px; }
+            .start-btn { padding: 14px 30px; font-size: 18px; }
+            .controls-hint { font-size: 12px; padding: 10px 15px; }
+            
+            .joystick-base { width: 120px; height: 120px; }
+            .joystick-thumb { width: 50px; height: 50px; }
+            .joystick-thumb::after { font-size: 16px; }
+            .action-btn { width: 70px; height: 70px; font-size: 28px; }
+            
+            #joystick-container { bottom: 20px; left: 20px; }
+            #action-btn-container { bottom: 40px; right: 20px; }
+            
+            .popup-text { font-size: 17px; }
+            
+            .ending-title { font-size: 28px; }
+            .ending-name { font-size: 34px; }
+            .ending-message { font-size: 16px; }
+        }
+
+        @media (min-width: 1024px) {
+            .joystick-base { width: 160px; height: 160px; }
+            .joystick-thumb { width: 70px; height: 70px; }
+            #joystick-container { bottom: 40px; left: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ==================== START SCREEN ==================== -->
+    <div id="start-screen">
+        <!-- Falling petals background -->
+        <div id="petals-container"></div>
+        
+        <div class="start-card">
+            <div class="hearts-row">
+                <span class="heart">💖</span>
+                <span class="heart">💖</span>
+                <span class="heart">💖</span>
+                <span class="heart">💖</span>
+                <span class="heart">💖</span>
+            </div>
+            
+            <div class="sparkle-icon">✨</div>
+            
+            <h1 class="start-title">🌸 مغامرة عيد الميلاد 🌸</h1>
+            
+            <p class="start-subtitle">هدية خاصة لـ</p>
+            
+            <h2 class="birthday-name">💖 أسماء 💖</h2>
+            
+            <p class="start-description">
+                استكشفي عالماً سحرياً مليئاً بأزهار الكرز والمفاجآت الجميلة!
+                <br>
+                اتبعي الطريق للوصول إلى هديتك الخاصة 🎁
+            </p>
+            
+            <div class="controls-hint">
+                <span>🕹️ حركي العصا للتنقل</span>
+                <span style="color: #FFB7C5;">|</span>
+                <span>💝 زر القلب للتفاعل</span>
+            </div>
+            
+            <!-- Music Setup Section -->
+            <div class="music-setup" id="music-setup">
+                <label class="music-label">🎵 أضيفي موسيقى رومانسية (اختياري):</label>
+                <input type="text" class="music-input" id="start-youtube-input" 
+                       placeholder="رابط يوتيوب..." dir="ltr">
+                <p class="music-status" id="music-status"></p>
+            </div>
+            
+            <button class="start-btn" onclick="startGame()">
+                <span>▶</span>
+                <span>ابدأي المغامرة</span>
+                <span>→</span>
+            </button>
+            
+            <p class="music-hint">🎵 الموسيقى ستبدأ تلقائياً عند الضغط على زر البداية</p>
+        </div>
+    </div>
+
+    <!-- ==================== GAME CONTAINER ==================== -->
+    <div id="game-container" class="hidden"></div>
+
+    <!-- ==================== ANALOG JOYSTICK ==================== -->
+    <div id="joystick-container">
+        <div class="joystick-base" id="joystick-base">
+            <div class="joystick-thumb" id="joystick-thumb"></div>
+        </div>
+    </div>
+
+    <!-- ==================== ACTION BUTTON ==================== -->
+    <div id="action-btn-container">
+        <button class="action-btn" id="btn-interact">💝</button>
+    </div>
+
+    <!-- ==================== MESSAGE POPUP ==================== -->
+    <div id="message-popup">
+        <span class="popup-hearts top-left">💖</span>
+        <span class="popup-hearts top-right">✨</span>
+        <span class="popup-hearts bottom-right">💖</span>
+        <p class="popup-text" id="popup-text"></p>
+        <div class="popup-sparkles">
+            <span>✨</span>
+            <span>💖</span>
+            <span>✨</span>
+        </div>
+    </div>
+
+    <!-- ==================== SETTINGS BUTTON ==================== -->
+    <button id="settings-btn" class="hidden" onclick="openSettings()">⚙️</button>
+
+    <!-- ==================== SETTINGS PANEL ==================== -->
+    <div id="settings-panel">
+        <div class="settings-card">
+            <h3 class="settings-title">
+                <span>⚙️</span>
+                <span>إعدادات الموسيقى</span>
+            </h3>
+            
+            <label class="settings-label">رابط فيديو يوتيوب للموسيقى:</label>
+            <input type="text" class="settings-input" id="youtube-input" 
+                   placeholder="https://www.youtube.com/watch?v=...">
+            
+            <div class="settings-buttons">
+                <button class="settings-cancel" onclick="closeSettings()">إلغاء</button>
+                <button class="settings-save" onclick="saveSettings()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== YOUTUBE PLAYER ==================== -->
+    <div id="youtube-container">
+        <div class="youtube-header">
+            <span>🎵</span>
+            <span>الموسيقى</span>
+        </div>
+        <iframe id="youtube-iframe" frameborder="0" allow="autoplay; encrypted-media"></iframe>
+    </div>
+    <button id="music-toggle" class="hidden" onclick="toggleMusic()">🎵</button>
+
+    <!-- ==================== AREA NAME DISPLAY ==================== -->
+    <div id="area-name"></div>
+
+    <!-- ==================== ENDING CELEBRATION ==================== -->
+    <div id="ending-screen">
+        <div id="stars-container"></div>
+        <div id="fireworks-container"></div>
+        
+        <div class="ending-content">
+            <div class="ending-hearts">
+                <span style="animation-delay: 0s;">💖</span>
+                <span style="animation-delay: 0.2s;">💖</span>
+                <span style="animation-delay: 0.4s;">💖</span>
+                <span style="animation-delay: 0.6s;">💖</span>
+                <span style="animation-delay: 0.8s;">💖</span>
+            </div>
+            
+            <div class="ending-card">
+                <h1 class="ending-title">🎂 عيد ميلاد سعيد 🎂</h1>
+                <h2 class="ending-name">أسماء 💖</h2>
+                <p class="ending-message" id="ending-message">
+                    أتمنى يكون يومك مليان سعادة مثل ما أنتِ تدخلين السعادة لحياتي ❤️
+                </p>
+            </div>
+            
+            <div class="ending-emojis">
+                <span>🎉</span>
+                <span>🎁</span>
+                <span>🌸</span>
+                <span>💝</span>
+                <span>🎂</span>
+            </div>
+            
+            <p class="ending-replay">اضغطي لإعادة اللعب 🌸</p>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GAME CONFIGURATION ====================
+        const GAME_CONFIG = {
+            PLAYER_MAX_SPEED: 250,
+            PLAYER_ACCELERATION: 800,
+            PLAYER_DECELERATION: 600,
+            WORLD_WIDTH: 2400,
+            WORLD_HEIGHT: 2400,
+            BIRTHDAY_NAME: 'أسماء',
+            
+            COLORS: {
+                SKY_TOP: 0xA8D8EA,
+                SKY_BOTTOM: 0xFFE4EC,
+                GRASS_LIGHT: 0x98D89E,
+                GRASS_DARK: 0x7BC47F,
+                GRASS_ACCENT: 0xB5E6B8,
+                PATH_MAIN: 0xF5DEB3,
+                PATH_ACCENT: 0xE8D4A8,
+                SAKURA_PINK: 0xFFB7C5,
+                SAKURA_LIGHT: 0xFFD4DC,
+                SAKURA_DARK: 0xF48FB1,
+                PETAL_PINK: 0xFFC0CB,
+                TREE_TRUNK: 0x8B6914,
+                WATER_LIGHT: 0x87CEEB,
+                WATER_DARK: 0x5DADE2,
+                GOLDEN_GLOW: 0xFFD54F,
+                MAGICAL_PURPLE: 0xE1BEE7,
+            },
+            
+            AREAS: {
+                START: { name: 'Garden of Beginnings', nameAr: 'حديقة البدايات', x: 200, y: 200, width: 400, height: 400 },
+                BRIDGE: { name: 'Bridge of Memories', nameAr: 'جسر الذكريات', x: 600, y: 400, width: 300, height: 200 },
+                POND: { name: 'Wishing Pond', nameAr: 'بركة الأمنيات', x: 1000, y: 300, width: 350, height: 350 },
+                MEADOW: { name: 'Flower Meadow', nameAr: 'مرج الزهور', x: 1400, y: 600, width: 400, height: 400 },
+                FOREST: { name: 'Cherry Blossom Forest', nameAr: 'غابة أزهار الكرز', x: 800, y: 1000, width: 500, height: 400 },
+                CAKE: { name: 'Mountain of Dreams', nameAr: 'جبل الأحلام', x: 1600, y: 1400, width: 600, height: 600 }
+            },
+            
+           MESSAGES: {
+                START: { ar: "كل سنة وانتي طيبة يصغنونتي! 🎉 يلا عيشي المغامرة !", trigger: 'start' },
+                READY: { ar: "جاهزة للتحدي اليوم؟ الهدف هو تلاقي جبل الكعك❤️", trigger: 'bridge' },
+                PROGRESS1: { ar: "🥹كفو كملي كملي", trigger: 'pond' },
+                PROGRESS2: { ar: "يلاااا! تقريباً وصلتي للهدية ✨", trigger: 'meadow' },
+                LOVE1: { ar: "صغنونتي يلا يلا ✨", trigger: 'forest' },
+                
+                FINAL: { ar: "وصلتي! هدية عيد ميلادك هنا 🎁 ", trigger: 'cake_reached' },
+                BIRTHDAY: { ar: "كل سنة وانتي بألفين خير❤️", trigger: 'final' }
+            }
+        };
+
+        // ==================== GLOBAL VARIABLES ====================
+        let game = null;
+        let youtubeUrl = localStorage.getItem('birthdayGameYoutubeUrl') || '';
+        let showYoutubePlayer = false;
+        
+        // Joystick state
+        const joystickState = {
+            active: false,
+            angle: 0,        // Angle in radians
+            force: 0,        // 0 to 1 (distance from center)
+            x: 0,            // -1 to 1
+            y: 0             // -1 to 1
+        };
+
+        // Interaction button state
+        let interactPressed = false;
+
+        // ==================== START SCREEN PETALS ====================
+        function createStartPetals() {
+            const container = document.getElementById('petals-container');
+            for (let i = 0; i < 20; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'falling-petal';
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDuration = (8 + Math.random() * 4) + 's';
+                petal.style.animationDelay = Math.random() * 8 + 's';
+                container.appendChild(petal);
+            }
+        }
+        createStartPetals();
+
+        // ==================== START SCREEN MUSIC INPUT ====================
+        function setupStartScreenMusicInput() {
+            const input = document.getElementById('start-youtube-input');
+            const status = document.getElementById('music-status');
+            
+            // Pre-fill with saved URL if exists
+            if (youtubeUrl) {
+                input.value = youtubeUrl;
+                status.textContent = '✅ موسيقى محفوظة - جاهزة للتشغيل!';
+                status.style.color = '#4CAF50';
+            }
+            
+            // Validate on input change
+            input.addEventListener('input', () => {
+                const url = input.value.trim();
+                if (url) {
+                    const videoId = extractYoutubeId(url);
+                    if (videoId) {
+                        status.textContent = '✅ رابط صحيح - الموسيقى ستبدأ عند الضغط على ابدأ!';
+                        status.style.color = '#4CAF50';
+                    } else {
+                        status.textContent = '❌ رابط غير صحيح - تأكدي من رابط يوتيوب';
+                        status.style.color = '#f44336';
+                    }
+                } else {
+                    status.textContent = '';
+                }
+            });
+        }
+        setupStartScreenMusicInput();
+
+        // ==================== ANALOG JOYSTICK ====================
+        function setupJoystick() {
+            const base = document.getElementById('joystick-base');
+            const thumb = document.getElementById('joystick-thumb');
+            
+            const baseRect = () => base.getBoundingClientRect();
+            const maxDistance = () => (baseRect().width / 2) - (thumb.offsetWidth / 2);
+            
+            let isDragging = false;
+            
+            function getCenter() {
+                const rect = baseRect();
+                return {
+                    x: rect.left + rect.width / 2,
+                    y: rect.top + rect.height / 2
+                };
+            }
+            
+            function updateThumbPosition(clientX, clientY) {
+                const center = getCenter();
+                const max = maxDistance();
+                
+                let dx = clientX - center.x;
+                let dy = clientY - center.y;
+                
+                // Calculate distance and angle
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const angle = Math.atan2(dy, dx);
+                
+                // Clamp to max distance
+                const clampedDistance = Math.min(distance, max);
+                
+                // Calculate force (0 to 1)
+                const force = clampedDistance / max;
+                
+                // Calculate clamped position
+                const clampedX = Math.cos(angle) * clampedDistance;
+                const clampedY = Math.sin(angle) * clampedDistance;
+                
+                // Update thumb visual position
+                thumb.style.transform = `translate(calc(-50% + ${clampedX}px), calc(-50% + ${clampedY}px))`;
+                
+                // Update joystick state
+                joystickState.active = true;
+                joystickState.angle = angle;
+                joystickState.force = force;
+                joystickState.x = (clampedX / max); // -1 to 1
+                joystickState.y = (clampedY / max); // -1 to 1
+            }
+            
+            function resetThumb() {
+                thumb.style.transform = 'translate(-50%, -50%)';
+                joystickState.active = false;
+                joystickState.force = 0;
+                joystickState.x = 0;
+                joystickState.y = 0;
+            }
+            
+            // Touch events
+            base.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                isDragging = true;
+                const touch = e.touches[0];
+                updateThumbPosition(touch.clientX, touch.clientY);
+            }, { passive: false });
+            
+            document.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                const touch = e.touches[0];
+                updateThumbPosition(touch.clientX, touch.clientY);
+            }, { passive: false });
+            
+            document.addEventListener('touchend', (e) => {
+                if (isDragging) {
+                    isDragging = false;
+                    resetThumb();
+                }
+            });
+            
+            // Mouse events (for desktop testing)
+            base.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                isDragging = true;
+                updateThumbPosition(e.clientX, e.clientY);
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                updateThumbPosition(e.clientX, e.clientY);
+            });
+            
+            document.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    resetThumb();
+                }
+            });
+        }
+
+        // ==================== ACTION BUTTON ====================
+        function setupActionButton() {
+            const btn = document.getElementById('btn-interact');
+            
+            btn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                interactPressed = true;
+                btn.classList.add('pressed');
+                createCookieSticker(e.touches[0].clientX, e.touches[0].clientY);
+            });
+            
+            btn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                interactPressed = false;
+                btn.classList.remove('pressed');
+            });
+            
+            btn.addEventListener('mousedown', (e) => { 
+                interactPressed = true; 
+                btn.classList.add('pressed');
+                createCookieSticker(e.clientX, e.clientY);
+            });
+            btn.addEventListener('mouseup', () => { 
+                interactPressed = false; 
+                btn.classList.remove('pressed');
+            });
+            btn.addEventListener('mouseleave', () => { 
+                interactPressed = false; 
+                btn.classList.remove('pressed');
+            });
+        }
+
+        // ==================== COOKIE STICKERS ====================
+        function createCookieSticker(x, y) {
+            const cookieEmojis = ['🍪', '🧁', '🎂', '🍰', '🍩', '🍭', '🍬', '🎁', '💖', '✨'];
+            const randomCookie = cookieEmojis[Math.floor(Math.random() * cookieEmojis.length)];
+            
+            const sticker = document.createElement('div');
+            sticker.className = 'cookie-sticker';
+            sticker.textContent = randomCookie;
+            sticker.style.left = (x - 20) + 'px';
+            sticker.style.top = (y - 20) + 'px';
+            
+            document.body.appendChild(sticker);
+            
+            // Remove after animation completes
+            setTimeout(() => {
+                if (sticker.parentNode) {
+                    sticker.parentNode.removeChild(sticker);
+                }
+            }, 1500);
+        }
+
+        // ==================== GAME START ====================
+        function startGame() {
+            // Check if user entered a YouTube URL on start screen
+            const startInput = document.getElementById('start-youtube-input');
+            if (startInput && startInput.value.trim()) {
+                youtubeUrl = startInput.value.trim();
+                localStorage.setItem('birthdayGameYoutubeUrl', youtubeUrl);
+            }
+            
+            // IMPORTANT: Start music FIRST while we have user interaction context
+            // This is required by browser autoplay policies
+            if (youtubeUrl && extractYoutubeId(youtubeUrl)) {
+                document.getElementById('music-toggle').classList.remove('hidden');
+                // Immediately start music on user click - this satisfies browser autoplay policy
+                startBackgroundMusic();
+            }
+            
+            // Then transition screens
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('hidden');
+            document.getElementById('settings-btn').classList.remove('hidden');
+            document.getElementById('joystick-container').classList.add('visible');
+            document.getElementById('action-btn-container').classList.add('visible');
+            
+            setupJoystick();
+            setupActionButton();
+            initPhaserGame();
+        }
+
+        // ==================== SETTINGS ====================
+        function openSettings() {
+            document.getElementById('youtube-input').value = youtubeUrl;
+            document.getElementById('settings-panel').classList.add('visible');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-panel').classList.remove('visible');
+        }
+
+        function saveSettings() {
+            youtubeUrl = document.getElementById('youtube-input').value;
+            localStorage.setItem('birthdayGameYoutubeUrl', youtubeUrl);
+            
+            if (youtubeUrl) {
+                document.getElementById('music-toggle').classList.remove('hidden');
+                // Start playing immediately after saving
+                startBackgroundMusic();
+            } else {
+                document.getElementById('music-toggle').classList.add('hidden');
+                document.getElementById('youtube-container').classList.remove('visible');
+            }
+            
+            closeSettings();
+        }
+
+        function toggleMusic() {
+            showYoutubePlayer = !showYoutubePlayer;
+            const musicToggle = document.getElementById('music-toggle');
+            const youtubeContainer = document.getElementById('youtube-container');
+            
+            if (showYoutubePlayer) {
+                updateYoutubePlayer();
+                youtubeContainer.classList.add('visible');
+                musicToggle.classList.add('playing');
+                musicToggle.textContent = '🎵';
+            } else {
+                youtubeContainer.classList.remove('visible');
+                musicToggle.classList.remove('playing');
+                musicToggle.textContent = '🔇';
+            }
+        }
+
+        function updateYoutubePlayer() {
+            const videoId = extractYoutubeId(youtubeUrl);
+            if (videoId) {
+                const iframe = document.getElementById('youtube-iframe');
+                // Force reload with autoplay - user has already interacted
+                const newSrc = `https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}&controls=1&rel=0&enablejsapi=1`;
+                iframe.src = newSrc;
+            }
+        }
+
+        function startBackgroundMusic() {
+            if (youtubeUrl && extractYoutubeId(youtubeUrl)) {
+                showYoutubePlayer = true;
+                
+                const musicToggle = document.getElementById('music-toggle');
+                const youtubeContainer = document.getElementById('youtube-container');
+                
+                // Update UI immediately
+                youtubeContainer.classList.add('visible');
+                musicToggle.classList.add('playing');
+                musicToggle.textContent = '🎵';
+                
+                // Start the player - this happens during user click event
+                updateYoutubePlayer();
+                
+                console.log('🎵 Background music started!');
+            }
+        }
+
+        function extractYoutubeId(url) {
+            const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^&?]+)/);
+            return match ? match[1] : null;
+        }
+
+        // ==================== MESSAGE POPUP ====================
+        function showMessage(text) {
+            document.getElementById('popup-text').textContent = text;
+            document.getElementById('message-popup').classList.add('visible');
+            
+            setTimeout(() => {
+                document.getElementById('message-popup').classList.remove('visible');
+            }, 4000);
+        }
+
+        // ==================== AREA NAME ====================
+        function showAreaName(name) {
+            const el = document.getElementById('area-name');
+            el.textContent = name;
+            el.classList.add('visible');
+            
+            setTimeout(() => {
+                el.classList.remove('visible');
+            }, 2500);
+        }
+
+        // ==================== ENDING ====================
+        function triggerEnding() {
+            document.getElementById('joystick-container').classList.remove('visible');
+            document.getElementById('action-btn-container').classList.remove('visible');
+            document.getElementById('settings-btn').classList.add('hidden');
+            
+            // Keep music playing! Just move the controls to ending position
+            const musicToggle = document.getElementById('music-toggle');
+            const youtubeContainer = document.getElementById('youtube-container');
+            
+            if (musicToggle) {
+                musicToggle.classList.add('ending-mode');
+                musicToggle.classList.remove('hidden');
+            }
+            if (youtubeContainer) {
+                youtubeContainer.classList.add('ending-mode');
+            }
+            
+            const endingScreen = document.getElementById('ending-screen');
+            endingScreen.classList.add('visible');
+            
+            // Create stars
+            const starsContainer = document.getElementById('stars-container');
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = (Math.random() * 3 + 1) + 'px';
+                star.style.height = star.style.width;
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+            
+            // Create fireworks
+            setInterval(() => {
+                createFirework();
+            }, 500);
+            
+            // Click to replay
+            endingScreen.onclick = () => location.reload();
+        }
+
+        function createFirework() {
+            const container = document.getElementById('fireworks-container');
+            const colors = ['#FFB7C5', '#FFD700', '#FF69B4', '#87CEEB', '#98D89E', '#E1BEE7'];
+            
+            for (let i = 0; i < 12; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework';
+                particle.style.left = Math.random() * 80 + 10 + '%';
+                particle.style.top = Math.random() * 50 + 10 + '%';
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.boxShadow = `0 0 10px ${particle.style.backgroundColor}`;
+                container.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 1500);
+            }
+        }
+
+        // ==================== PHASER GAME ====================
+        function initPhaserGame() {
+            const config = {
+                type: Phaser.AUTO,
+                parent: 'game-container',
+                width: window.innerWidth,
+                height: window.innerHeight,
+                backgroundColor: '#FFE4EC',
+                physics: {
+                    default: 'arcade',
+                    arcade: { gravity: { y: 0 }, debug: false }
+                },
+                scale: {
+                    mode: Phaser.Scale.RESIZE,
+                    autoCenter: Phaser.Scale.CENTER_BOTH
+                },
+                scene: [BootScene, MainScene]
+            };
+
+            game = new Phaser.Game(config);
+        }
+
+        // ==================== BOOT SCENE ====================
+        class BootScene extends Phaser.Scene {
+            constructor() {
+                super({ key: 'BootScene' });
+            }
+
+            preload() {
+                this.createTextures();
+            }
+
+            createTextures() {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+
+                // Player walking frames (4 directions, 2 frames each)
+                this.createPlayerTextures(g);
+                
+                // Petal
+                g.clear();
+                g.fillStyle(0xFFB7C5, 0.9); g.fillEllipse(8, 8, 7, 10);
+                g.fillStyle(0xFFD4DC, 0.8); g.fillEllipse(8, 8, 3, 5);
+                g.generateTexture('petal', 16, 16);
+
+                // Cherry tree
+                g.clear();
+                g.fillStyle(0x8B6914); g.fillRoundedRect(48, 90, 24, 50, 4);
+                g.fillStyle(0xFFB7C5); g.fillCircle(40, 70, 35); g.fillCircle(80, 65, 32); g.fillCircle(60, 55, 38);
+                g.fillStyle(0xFFC0CB); g.fillCircle(45, 60, 28); g.fillCircle(78, 55, 30); g.fillCircle(65, 45, 32);
+                g.fillStyle(0xFFD4DC); g.fillCircle(60, 50, 25); g.fillCircle(35, 65, 20); g.fillCircle(85, 60, 22);
+                g.generateTexture('cherryTree', 120, 140);
+
+                // Flower
+                g.clear();
+                g.fillStyle(0xFFB7C5);
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i / 5) * Math.PI * 2 - Math.PI / 2;
+                    g.fillCircle(12 + Math.cos(angle) * 6, 12 + Math.sin(angle) * 6, 6);
+                }
+                g.fillStyle(0xFFE066); g.fillCircle(12, 12, 4);
+                g.generateTexture('flower', 24, 24);
+
+                // Heart
+                g.clear();
+                g.fillStyle(0xF48FB1);
+                g.fillCircle(10, 12, 8); g.fillCircle(22, 12, 8);
+                g.fillTriangle(2, 14, 30, 14, 16, 28);
+                g.generateTexture('heart', 32, 32);
+
+                // Sparkle
+                g.clear();
+                g.fillStyle(0xFFFFFF);
+                g.fillTriangle(10, 0, 7, 10, 13, 10);
+                g.fillTriangle(10, 20, 7, 10, 13, 10);
+                g.fillTriangle(0, 10, 10, 7, 10, 13);
+                g.fillTriangle(20, 10, 10, 7, 10, 13);
+                g.fillCircle(10, 10, 3);
+                g.generateTexture('sparkle', 20, 20);
+
+                // Bridge
+                g.clear();
+                g.fillStyle(0xD7CCC8); g.fillRoundedRect(0, 20, 200, 30, 4);
+                g.fillStyle(0xA1887F); g.fillRoundedRect(0, 0, 200, 8, 4); g.fillRoundedRect(0, 52, 200, 8, 4);
+                g.fillStyle(0x8D6E63);
+                for (let i = 0; i < 5; i++) g.fillRect(i * 50 + 5, 0, 6, 60);
+                g.generateTexture('bridge', 200, 60);
+
+                // Water
+                g.clear();
+                g.fillStyle(0x87CEEB); g.fillCircle(32, 32, 32);
+                g.fillStyle(0xB3E5FC, 0.6); g.fillEllipse(22, 27, 15, 10);
+                g.fillStyle(0xFFFFFF, 0.7); g.fillCircle(17, 22, 4);
+                g.generateTexture('water', 64, 64);
+
+                // Grass
+                g.clear();
+                g.fillStyle(0x7BC47F); g.fillTriangle(8, 32, 6, 17, 10, 32);
+                g.fillStyle(0x98D89E); g.fillTriangle(16, 32, 14, 12, 18, 32);
+                g.fillStyle(0x66BB6A); g.fillTriangle(24, 32, 22, 20, 26, 32);
+                g.generateTexture('grass', 32, 32);
+
+                // Birthday cake
+                g.clear();
+                g.fillStyle(0xFFE4B5); g.fillRoundedRect(20, 270, 260, 80, 10);
+                g.fillStyle(0xFFB6C1); g.fillRect(20, 270, 260, 20);
+                g.fillStyle(0xFFF8DC); g.fillRoundedRect(50, 190, 200, 80, 10);
+                g.fillStyle(0xFFB7C5); g.fillRect(50, 190, 200, 20);
+                g.fillStyle(0xFFE4B5); g.fillRoundedRect(80, 120, 140, 70, 10);
+                g.fillStyle(0xF48FB1); g.fillRect(80, 120, 140, 18);
+                g.fillStyle(0xFFFAFA);
+                for (let i = 0; i < 8; i++) g.fillCircle(35 + i * 30, 290, 8);
+                for (let i = 0; i < 5; i++) g.fillCircle(65 + i * 35, 210, 7);
+                g.fillStyle(0xDC143C);
+                g.fillCircle(150, 105, 12); g.fillCircle(120, 112, 10); g.fillCircle(180, 112, 10);
+                for (let i = 0; i < 5; i++) {
+                    const cx = 90 + i * 30;
+                    g.fillStyle(0xFFB7C5); g.fillRect(cx, 75, 8, 30);
+                    g.fillStyle(0xFFD700); g.fillCircle(cx + 4, 70, 8);
+                    g.fillStyle(0xFFA500); g.fillCircle(cx + 4, 68, 5);
+                }
+                g.generateTexture('cake', 300, 350);
+
+                // Gift
+                g.clear();
+                g.fillStyle(0xFFB7C5); g.fillRoundedRect(4, 16, 40, 28, 4);
+                g.fillStyle(0xF48FB1); g.fillRoundedRect(2, 10, 44, 12, 4);
+                g.fillStyle(0xFFD54F);
+                g.fillRect(20, 10, 8, 34); g.fillRect(4, 24, 40, 6);
+                g.fillEllipse(16, 8, 8, 6); g.fillEllipse(32, 8, 8, 6); g.fillCircle(24, 8, 5);
+                g.generateTexture('gift', 48, 48);
+
+                // Cloud
+                g.clear();
+                g.fillStyle(0xFFFFFF, 0.9);
+                g.fillCircle(20, 25, 18); g.fillCircle(40, 20, 22); g.fillCircle(60, 25, 18);
+                g.fillCircle(30, 28, 15); g.fillCircle(50, 28, 15);
+                g.generateTexture('cloud', 80, 40);
+
+                // Butterfly
+                g.clear();
+                g.fillStyle(0xFFB7C5, 0.9);
+                g.fillEllipse(6, 8, 8, 10); g.fillEllipse(18, 8, 8, 10);
+                g.fillEllipse(6, 18, 6, 7); g.fillEllipse(18, 18, 6, 7);
+                g.fillStyle(0x5D4037); g.fillEllipse(12, 12, 2, 10);
+                g.generateTexture('butterfly', 24, 24);
+
+                g.destroy();
+            }
+
+            createPlayerTextures(g) {
+                const size = 64;
+                
+                // Create player sprites for different directions
+                // Down (front-facing)
+                g.clear();
+                this.drawPlayerBase(g, size, 0);
+                g.generateTexture('player_down', size, size);
+                
+                // Up (back-facing)
+                g.clear();
+                this.drawPlayerBase(g, size, 1);
+                g.generateTexture('player_up', size, size);
+                
+                // Right
+                g.clear();
+                this.drawPlayerBase(g, size, 2);
+                g.generateTexture('player_right', size, size);
+                
+                // Left (flip of right)
+                g.clear();
+                this.drawPlayerBase(g, size, 3);
+                g.generateTexture('player_left', size, size);
+
+                // Walking frames (slight leg movement)
+                g.clear();
+                this.drawPlayerWalk(g, size, 0, 1);
+                g.generateTexture('player_down_walk', size, size);
+                
+                g.clear();
+                this.drawPlayerWalk(g, size, 1, 1);
+                g.generateTexture('player_up_walk', size, size);
+                
+                g.clear();
+                this.drawPlayerWalk(g, size, 2, 1);
+                g.generateTexture('player_right_walk', size, size);
+                
+                g.clear();
+                this.drawPlayerWalk(g, size, 3, 1);
+                g.generateTexture('player_left_walk', size, size);
+            }
+
+            drawPlayerBase(g, size, direction) {
+                // 0=down, 1=up, 2=right, 3=left
+                const cx = size / 2;
+                
+                // Body (dress)
+                g.fillStyle(0xFFB7C5);
+                g.fillEllipse(cx, 42, 28, 30);
+                
+                // Head
+                g.fillStyle(0xFFE4C4);
+                g.fillCircle(cx, 24, 18);
+                
+                // Hair
+                g.fillStyle(0x5D4037);
+                if (direction === 0) { // Front
+                    g.fillEllipse(cx, 16, 20, 14);
+                    g.fillEllipse(cx - 12, 26, 8, 12);
+                    g.fillEllipse(cx + 12, 26, 8, 12);
+                } else if (direction === 1) { // Back
+                    g.fillEllipse(cx, 18, 22, 18);
+                    g.fillEllipse(cx - 10, 30, 8, 10);
+                    g.fillEllipse(cx + 10, 30, 8, 10);
+                } else if (direction === 2) { // Right
+                    g.fillEllipse(cx + 2, 16, 20, 14);
+                    g.fillEllipse(cx - 8, 26, 10, 12);
+                } else { // Left
+                    g.fillEllipse(cx - 2, 16, 20, 14);
+                    g.fillEllipse(cx + 8, 26, 10, 12);
+                }
+                
+                // Hair accessory
+                g.fillStyle(0xFFB7C5);
+                if (direction !== 1) {
+                    const accessoryX = direction === 3 ? cx - 14 : cx + 14;
+                    g.fillCircle(accessoryX, 14, 5);
+                    g.fillStyle(0xFFFFFF);
+                    g.fillCircle(accessoryX, 14, 2);
+                }
+                
+                // Eyes (only for front and side views)
+                if (direction !== 1) {
+                    g.fillStyle(0x5D4037);
+                    if (direction === 0) {
+                        g.fillEllipse(cx - 6, 24, 5, 6);
+                        g.fillEllipse(cx + 6, 24, 5, 6);
+                        g.fillStyle(0xFFFFFF);
+                        g.fillCircle(cx - 7, 23, 2);
+                        g.fillCircle(cx + 5, 23, 2);
+                    } else if (direction === 2) {
+                        g.fillEllipse(cx + 4, 24, 5, 6);
+                        g.fillStyle(0xFFFFFF);
+                        g.fillCircle(cx + 3, 23, 2);
+                    } else {
+                        g.fillEllipse(cx - 4, 24, 5, 6);
+                        g.fillStyle(0xFFFFFF);
+                        g.fillCircle(cx - 5, 23, 2);
+                    }
+                    
+                    // Blush
+                    g.fillStyle(0xFFB7C5, 0.5);
+                    if (direction === 0) {
+                        g.fillCircle(cx - 10, 28, 4);
+                        g.fillCircle(cx + 10, 28, 4);
+                    } else if (direction === 2) {
+                        g.fillCircle(cx + 10, 28, 4);
+                    } else {
+                        g.fillCircle(cx - 10, 28, 4);
+                    }
+                }
+                
+                // Legs
+                g.fillStyle(0xFFE4C4);
+                g.fillEllipse(cx - 6, 58, 5, 8);
+                g.fillEllipse(cx + 6, 58, 5, 8);
+                
+                // Shoes
+                g.fillStyle(0xF48FB1);
+                g.fillEllipse(cx - 6, 62, 6, 4);
+                g.fillEllipse(cx + 6, 62, 6, 4);
+            }
+
+            drawPlayerWalk(g, size, direction, frame) {
+                const cx = size / 2;
+                const legOffset = frame === 1 ? 3 : -3;
+                
+                // Body (dress)
+                g.fillStyle(0xFFB7C5);
+                g.fillEllipse(cx, 42, 28, 30);
+                
+                // Head
+                g.fillStyle(0xFFE4C4);
+                g.fillCircle(cx, 24, 18);
+                
+                // Hair (same as base)
+                g.fillStyle(0x5D4037);
+                if (direction === 0) {
+                    g.fillEllipse(cx, 16, 20, 14);
+                    g.fillEllipse(cx - 12, 26, 8, 12);
+                    g.fillEllipse(cx + 12, 26, 8, 12);
+                } else if (direction === 1) {
+                    g.fillEllipse(cx, 18, 22, 18);
+                    g.fillEllipse(cx - 10, 30, 8, 10);
+                    g.fillEllipse(cx + 10, 30, 8, 10);
+                } else if (direction === 2) {
+                    g.fillEllipse(cx + 2, 16, 20, 14);
+                    g.fillEllipse(cx - 8, 26, 10, 12);
+                } else {
+                    g.fillEllipse(cx - 2, 16, 20, 14);
+                    g.fillEllipse(cx + 8, 26, 10, 12);
+                }
+                
+                // Hair accessory
+                g.fillStyle(0xFFB7C5);
+                if (direction !== 1) {
+                    const accessoryX = direction === 3 ? cx - 14 : cx + 14;
+                    g.fillCircle(accessoryX, 14, 5);
+                }
+                
+                // Eyes
+                if (direction !== 1) {
+                    g.fillStyle(0x5D4037);
+                    if (direction === 0) {
+                        g.fillEllipse(cx - 6, 24, 5, 6);
+                        g.fillEllipse(cx + 6, 24, 5, 6);
+                    } else if (direction === 2) {
+                        g.fillEllipse(cx + 4, 24, 5, 6);
+                    } else {
+                        g.fillEllipse(cx - 4, 24, 5, 6);
+                    }
+                }
+                
+                // Animated legs
+                g.fillStyle(0xFFE4C4);
+                g.fillEllipse(cx - 6 + legOffset, 58, 5, 8);
+                g.fillEllipse(cx + 6 - legOffset, 58, 5, 8);
+                
+                // Shoes
+                g.fillStyle(0xF48FB1);
+                g.fillEllipse(cx - 6 + legOffset, 62, 6, 4);
+                g.fillEllipse(cx + 6 - legOffset, 62, 6, 4);
+            }
+
+            create() {
+                this.scene.start('MainScene');
+            }
+        }
+
+        // ==================== MAIN SCENE ====================
+        class MainScene extends Phaser.Scene {
+            constructor() {
+                super({ key: 'MainScene' });
+                this.triggeredMessages = new Set();
+                this.gameEnded = false;
+                this.currentArea = null;
+                
+                // Player physics state for smooth movement
+                this.playerVelocity = { x: 0, y: 0 };
+                this.playerDirection = 'down';
+                this.isWalking = false;
+                this.walkAnimTimer = 0;
+                this.walkFrame = false;
+            }
+
+            create() {
+                this.physics.world.setBounds(0, 0, GAME_CONFIG.WORLD_WIDTH, GAME_CONFIG.WORLD_HEIGHT);
+                
+                this.createWorld();
+                this.createPlayer();
+                this.setupCamera();
+                this.setupKeyboardControls();
+                
+                // Show start message
+                this.time.delayedCall(1000, () => {
+                    showMessage(GAME_CONFIG.MESSAGES.START.ar);
+                });
+            }
+
+            createWorld() {
+                const { WORLD_WIDTH, WORLD_HEIGHT, COLORS } = GAME_CONFIG;
+
+                // Sky/grass background
+                const bg = this.add.graphics();
+                bg.fillGradientStyle(COLORS.SKY_TOP, COLORS.SKY_TOP, COLORS.GRASS_LIGHT, COLORS.GRASS_LIGHT);
+                bg.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+                // Grass tufts
+                for (let i = 0; i < 200; i++) {
+                    this.add.image(Phaser.Math.Between(0, WORLD_WIDTH), Phaser.Math.Between(0, WORLD_HEIGHT), 'grass')
+                        .setAlpha(0.7).setScale(0.8 + Math.random() * 0.4);
+                }
+
+                // Paths
+                this.createPaths();
+
+                // Clouds
+                for (let i = 0; i < 12; i++) {
+                    const cloud = this.add.image(Phaser.Math.Between(0, WORLD_WIDTH), Phaser.Math.Between(50, 250), 'cloud')
+                        .setAlpha(0.8).setScale(0.5 + Math.random() * 0.5);
+                    this.tweens.add({ targets: cloud, x: cloud.x + 100, duration: 10000 + Math.random() * 10000, yoyo: true, repeat: -1 });
+                }
+
+                // Areas
+                this.createStartArea();
+                this.createBridgeArea();
+                this.createPondArea();
+                this.createMeadowArea();
+                this.createForestArea();
+                this.createCakeArea();
+
+                // Flowers
+                for (let i = 0; i < 80; i++) {
+                    this.add.image(Phaser.Math.Between(100, WORLD_WIDTH - 100), Phaser.Math.Between(100, WORLD_HEIGHT - 100), 'flower')
+                        .setScale(0.5 + Math.random() * 0.5).setAlpha(0.8);
+                }
+
+                // Butterflies
+                for (let i = 0; i < 15; i++) {
+                    const bf = this.add.image(Phaser.Math.Between(100, WORLD_WIDTH - 100), Phaser.Math.Between(100, WORLD_HEIGHT - 100), 'butterfly')
+                        .setScale(0.8).setDepth(15);
+                    this.tweens.add({ targets: bf, x: bf.x + Phaser.Math.Between(-200, 200), y: bf.y + Phaser.Math.Between(-150, 150), duration: 4000 + Math.random() * 3000, yoyo: true, repeat: -1 });
+                    this.tweens.add({ targets: bf, scaleX: 0.6, duration: 200, yoyo: true, repeat: -1 });
+                }
+
+                // Falling petals
+                this.add.particles(0, 0, 'petal', {
+                    x: { min: 0, max: WORLD_WIDTH }, y: -20, lifespan: 8000,
+                    speedX: { min: -30, max: 30 }, speedY: { min: 30, max: 60 },
+                    rotate: { min: 0, max: 360 }, scale: { start: 0.8, end: 0.4 },
+                    alpha: { start: 0.8, end: 0.2 }, frequency: 200, quantity: 2
+                }).setDepth(60);
+            }
+
+            createPaths() {
+                const g = this.add.graphics();
+                
+                const drawPath = (x1, y1, x2, y2, width) => {
+                    const points = [];
+                    for (let i = 0; i <= 20; i++) {
+                        const t = i / 20;
+                        points.push({ x: Phaser.Math.Linear(x1, x2, t) + Math.sin(t * Math.PI) * 30, y: Phaser.Math.Linear(y1, y2, t) });
+                    }
+                    g.lineStyle(width + 10, GAME_CONFIG.COLORS.PATH_ACCENT, 0.3);
+                    g.strokePoints(points, false, false);
+                    g.lineStyle(width, GAME_CONFIG.COLORS.PATH_MAIN, 1);
+                    g.strokePoints(points, false, false);
+                };
+
+                drawPath(300, 400, 600, 500, 50);
+                drawPath(800, 500, 1000, 475, 50);
+                drawPath(1175, 475, 1400, 800, 50);
+                drawPath(1400, 800, 1050, 1200, 50);
+                drawPath(1050, 1200, 1750, 1700, 60);
+            }
+
+            createStartArea() {
+                const a = GAME_CONFIG.AREAS.START;
+                const g = this.add.graphics();
+                g.fillStyle(GAME_CONFIG.COLORS.SAKURA_LIGHT, 0.3);
+                g.fillCircle(a.x + 200, a.y + 200, 180);
+
+                this.add.image(a.x + 50, a.y + 100, 'cherryTree').setScale(0.9);
+                this.add.image(a.x + 350, a.y + 80, 'cherryTree');
+                this.add.image(a.x + 100, a.y + 350, 'cherryTree').setScale(0.85);
+                this.add.image(a.x + 380, a.y + 320, 'cherryTree').setScale(0.95);
+
+                const heart = this.add.image(a.x + 200, a.y + 200, 'heart').setScale(1.5);
+                this.tweens.add({ targets: heart, scale: 1.7, duration: 800, yoyo: true, repeat: -1 });
+
+                this.add.image(a.x + 250, a.y + 180, 'gift').setScale(1.2);
+                this.createSparkles(a.x + 200, a.y + 200);
+            }
+
+            createBridgeArea() {
+                const a = GAME_CONFIG.AREAS.BRIDGE;
+                
+                for (let i = 0; i < 8; i++) {
+                    const water = this.add.image(a.x + 50 + i * 30, a.y + 120, 'water').setScale(1.2).setAlpha(0.8);
+                    this.tweens.add({ targets: water, y: water.y + 5, duration: 1500 + Math.random() * 500, yoyo: true, repeat: -1 });
+                }
+
+                this.add.image(a.x + 150, a.y + 100, 'bridge');
+                this.add.image(a.x - 30, a.y + 50, 'cherryTree').setScale(0.8);
+                this.add.image(a.x + 280, a.y + 30, 'cherryTree').setScale(0.85);
+
+                const heart = this.add.image(a.x + 150, a.y + 80, 'heart').setScale(0.8);
+                this.tweens.add({ targets: heart, y: heart.y - 10, duration: 1200, yoyo: true, repeat: -1 });
+            }
+
+            createPondArea() {
+                const a = GAME_CONFIG.AREAS.POND;
+                const g = this.add.graphics();
+                g.fillStyle(GAME_CONFIG.COLORS.WATER_LIGHT, 0.8);
+                g.fillEllipse(a.x + 175, a.y + 175, 150, 120);
+
+                this.createSparkles(a.x + 175, a.y + 175);
+
+                this.add.image(a.x + 20, a.y + 50, 'cherryTree');
+                this.add.image(a.x + 320, a.y + 80, 'cherryTree').setScale(0.9);
+                this.add.image(a.x + 50, a.y + 300, 'cherryTree').setScale(0.85);
+
+                for (let i = 0; i < 12; i++) {
+                    const angle = (i / 12) * Math.PI * 2;
+                    this.add.image(a.x + 175 + Math.cos(angle) * 170, a.y + 175 + Math.sin(angle) * 130, 'flower')
+                        .setScale(0.8 + Math.random() * 0.4);
+                }
+
+                const wishHeart = this.add.image(a.x + 175, a.y + 175, 'heart').setScale(1.2).setTint(0xFFD700);
+                this.tweens.add({ targets: wishHeart, angle: 360, duration: 8000, repeat: -1 });
+            }
+
+            createMeadowArea() {
+                const a = GAME_CONFIG.AREAS.MEADOW;
+                const g = this.add.graphics();
+                g.fillStyle(GAME_CONFIG.COLORS.GRASS_ACCENT, 0.5);
+                g.fillEllipse(a.x + 200, a.y + 200, 200, 180);
+
+                for (let i = 0; i < 40; i++) {
+                    const flower = this.add.image(a.x + 50 + Math.random() * 300, a.y + 50 + Math.random() * 300, 'flower')
+                        .setScale(0.6 + Math.random() * 0.6);
+                    this.tweens.add({ targets: flower, angle: { from: -5, to: 5 }, duration: 2000 + Math.random() * 1000, yoyo: true, repeat: -1 });
+                }
+
+                this.add.image(a.x + 50, a.y + 100, 'cherryTree').setScale(0.7);
+                this.add.image(a.x + 350, a.y + 150, 'cherryTree').setScale(0.8);
+                this.add.image(a.x + 200, a.y + 200, 'gift').setScale(1.3);
+                this.createSparkles(a.x + 200, a.y + 200);
+            }
+
+            createForestArea() {
+                const a = GAME_CONFIG.AREAS.FOREST;
+                const positions = [
+                    {x:80,y:80},{x:200,y:50},{x:350,y:100},{x:50,y:200},{x:150,y:180},
+                    {x:280,y:200},{x:420,y:180},{x:100,y:320},{x:250,y:350},{x:400,y:300},{x:180,y:250}
+                ];
+                positions.forEach(p => this.add.image(a.x + p.x, a.y + p.y, 'cherryTree').setScale(0.7 + Math.random() * 0.4));
+
+                const g = this.add.graphics();
+                g.fillStyle(GAME_CONFIG.COLORS.MAGICAL_PURPLE, 0.2);
+                g.fillCircle(a.x + 250, a.y + 200, 100);
+
+                for (let i = 0; i < 5; i++) {
+                    const heart = this.add.image(a.x + 150 + Math.random() * 200, a.y + 100 + Math.random() * 200, 'heart')
+                        .setScale(0.5 + Math.random() * 0.3).setAlpha(0.7);
+                    this.tweens.add({
+                        targets: heart, y: heart.y - 50, alpha: 0, duration: 3000, repeat: -1, delay: i * 600,
+                        onRepeat: () => { heart.y = a.y + 100 + Math.random() * 200; heart.x = a.x + 150 + Math.random() * 200; heart.alpha = 0.7; }
+                    });
+                }
+            }
+
+            createCakeArea() {
+                const a = GAME_CONFIG.AREAS.CAKE;
+                const g = this.add.graphics();
+                g.fillStyle(GAME_CONFIG.COLORS.GOLDEN_GLOW, 0.15);
+                g.fillCircle(a.x + 300, a.y + 300, 280);
+                g.fillStyle(GAME_CONFIG.COLORS.SAKURA_LIGHT, 0.2);
+                g.fillCircle(a.x + 300, a.y + 300, 200);
+
+                this.giantCake = this.add.image(a.x + 300, a.y + 200, 'cake').setScale(2.5).setDepth(10);
+                this.tweens.add({ targets: this.giantCake, scale: 2.55, duration: 2000, yoyo: true, repeat: -1 });
+
+                for (let i = 0; i < 15; i++) {
+                    const angle = (i / 15) * Math.PI * 2;
+                    this.createSparkles(a.x + 300 + Math.cos(angle) * 260, a.y + 300 + Math.sin(angle) * 180);
+                }
+
+                this.add.image(a.x + 50, a.y + 150, 'cherryTree').setScale(1.2);
+                this.add.image(a.x + 550, a.y + 150, 'cherryTree').setScale(1.2);
+                this.add.image(a.x + 100, a.y + 450, 'cherryTree');
+                this.add.image(a.x + 500, a.y + 450, 'cherryTree');
+
+                // Cake zones
+                this.cakeApproachZone = this.add.zone(a.x + 300, a.y + 400, 300, 200);
+                this.physics.world.enable(this.cakeApproachZone);
+                this.cakeApproachZone.body.setAllowGravity(false);
+                this.cakeApproachZone.body.moves = false;
+
+                this.cakeZone = this.add.zone(a.x + 300, a.y + 300, 200, 200);
+                this.physics.world.enable(this.cakeZone);
+                this.cakeZone.body.setAllowGravity(false);
+                this.cakeZone.body.moves = false;
+            }
+
+            createSparkles(x, y) {
+                for (let i = 0; i < 3; i++) {
+                    const sparkle = this.add.image(x + Phaser.Math.Between(-30, 30), y + Phaser.Math.Between(-30, 30), 'sparkle')
+                        .setScale(0.4).setAlpha(0).setDepth(20);
+                    this.tweens.add({ targets: sparkle, alpha: { from: 0, to: 1 }, scale: { from: 0.2, to: 0.6 }, duration: 1000, yoyo: true, repeat: -1, delay: i * 400 });
+                }
+            }
+
+            createPlayer() {
+                const a = GAME_CONFIG.AREAS.START;
+                this.player = this.physics.add.sprite(a.x + 200, a.y + 250, 'player_down');
+                this.player.setCollideWorldBounds(true);
+                this.player.setDepth(50);
+                this.player.body.setSize(24, 24);
+                this.player.body.setOffset(20, 36);
+                this.player.body.setDrag(0);
+                this.player.body.setMaxVelocity(GAME_CONFIG.PLAYER_MAX_SPEED);
+
+                this.playerGlow = this.add.graphics().setDepth(49);
+            }
+
+            setupCamera() {
+                this.cameras.main.setBounds(0, 0, GAME_CONFIG.WORLD_WIDTH, GAME_CONFIG.WORLD_HEIGHT);
+                this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
+                this.cameras.main.setZoom(1.2);
+            }
+
+            setupKeyboardControls() {
+                this.cursors = this.input.keyboard.createCursorKeys();
+                this.wasd = this.input.keyboard.addKeys({
+                    up: Phaser.Input.Keyboard.KeyCodes.W,
+                    down: Phaser.Input.Keyboard.KeyCodes.S,
+                    left: Phaser.Input.Keyboard.KeyCodes.A,
+                    right: Phaser.Input.Keyboard.KeyCodes.D,
+                    interact: Phaser.Input.Keyboard.KeyCodes.E,
+                    space: Phaser.Input.Keyboard.KeyCodes.SPACE
+                });
+            }
+
+            update(time, delta) {
+                if (this.gameEnded) return;
+
+                this.handleAnalogMovement(delta);
+                this.updatePlayerSprite(delta);
+                this.updatePlayerGlow();
+                this.checkAreas();
+                this.checkCakeProximity();
+                this.handleInteraction();
+            }
+
+            handleAnalogMovement(delta) {
+                const { PLAYER_MAX_SPEED, PLAYER_ACCELERATION, PLAYER_DECELERATION } = GAME_CONFIG;
+                const dt = delta / 1000;
+                
+                let targetVx = 0;
+                let targetVy = 0;
+                let inputActive = false;
+
+                // Joystick input (primary)
+                if (joystickState.active && joystickState.force > 0.1) {
+                    inputActive = true;
+                    const speed = PLAYER_MAX_SPEED * joystickState.force;
+                    targetVx = Math.cos(joystickState.angle) * speed;
+                    targetVy = Math.sin(joystickState.angle) * speed;
+                }
+                
+                // Keyboard input (secondary/alternative)
+                let kbX = 0, kbY = 0;
+                if (this.cursors.left.isDown || this.wasd.left.isDown) kbX = -1;
+                else if (this.cursors.right.isDown || this.wasd.right.isDown) kbX = 1;
+                if (this.cursors.up.isDown || this.wasd.up.isDown) kbY = -1;
+                else if (this.cursors.down.isDown || this.wasd.down.isDown) kbY = 1;
+                
+                if (kbX !== 0 || kbY !== 0) {
+                    inputActive = true;
+                    // Normalize diagonal
+                    const len = Math.sqrt(kbX * kbX + kbY * kbY);
+                    targetVx = (kbX / len) * PLAYER_MAX_SPEED;
+                    targetVy = (kbY / len) * PLAYER_MAX_SPEED;
+                }
+
+                // Smooth acceleration/deceleration
+                if (inputActive) {
+                    // Accelerate towards target
+                    this.playerVelocity.x = Phaser.Math.Linear(
+                        this.playerVelocity.x, 
+                        targetVx, 
+                        Math.min(1, PLAYER_ACCELERATION * dt / PLAYER_MAX_SPEED)
+                    );
+                    this.playerVelocity.y = Phaser.Math.Linear(
+                        this.playerVelocity.y, 
+                        targetVy, 
+                        Math.min(1, PLAYER_ACCELERATION * dt / PLAYER_MAX_SPEED)
+                    );
+                } else {
+                    // Decelerate to stop
+                    const decelFactor = Math.min(1, PLAYER_DECELERATION * dt / PLAYER_MAX_SPEED);
+                    this.playerVelocity.x = Phaser.Math.Linear(this.playerVelocity.x, 0, decelFactor);
+                    this.playerVelocity.y = Phaser.Math.Linear(this.playerVelocity.y, 0, decelFactor);
+                    
+                    // Snap to zero if very small
+                    if (Math.abs(this.playerVelocity.x) < 1) this.playerVelocity.x = 0;
+                    if (Math.abs(this.playerVelocity.y) < 1) this.playerVelocity.y = 0;
+                }
+
+                // Apply velocity
+                this.player.body.setVelocity(this.playerVelocity.x, this.playerVelocity.y);
+
+                // Determine direction based on velocity
+                const speed = Math.sqrt(this.playerVelocity.x ** 2 + this.playerVelocity.y ** 2);
+                this.isWalking = speed > 10;
+
+                if (this.isWalking) {
+                    const angle = Math.atan2(this.playerVelocity.y, this.playerVelocity.x);
+                    const deg = Phaser.Math.RadToDeg(angle);
+                    
+                    // 8-direction snapping for sprite selection
+                    if (deg >= -45 && deg < 45) {
+                        this.playerDirection = 'right';
+                    } else if (deg >= 45 && deg < 135) {
+                        this.playerDirection = 'down';
+                    } else if (deg >= -135 && deg < -45) {
+                        this.playerDirection = 'up';
+                    } else {
+                        this.playerDirection = 'left';
+                    }
+                }
+            }
+
+            updatePlayerSprite(delta) {
+                // Animation timer
+                this.walkAnimTimer += delta;
+                if (this.walkAnimTimer > 200) { // Switch frame every 200ms
+                    this.walkAnimTimer = 0;
+                    this.walkFrame = !this.walkFrame;
+                }
+
+                // Select appropriate sprite
+                let texture = `player_${this.playerDirection}`;
+                if (this.isWalking && this.walkFrame) {
+                    texture = `player_${this.playerDirection}_walk`;
+                }
+                
+                if (this.player.texture.key !== texture) {
+                    this.player.setTexture(texture);
+                }
+            }
+
+            updatePlayerGlow() {
+                this.playerGlow.clear();
+                this.playerGlow.fillStyle(GAME_CONFIG.COLORS.SAKURA_LIGHT, 0.3);
+                this.playerGlow.fillCircle(this.player.x, this.player.y + 10, 25);
+            }
+
+            checkAreas() {
+                const px = this.player.x, py = this.player.y;
+                
+                for (const [key, area] of Object.entries(GAME_CONFIG.AREAS)) {
+                    if (px > area.x && px < area.x + area.width && py > area.y && py < area.y + area.height) {
+                        if (this.currentArea !== area.nameAr) {
+                            this.currentArea = area.nameAr;
+                            showAreaName(area.nameAr);
+                        }
+                        
+                        if (key === 'BRIDGE' && !this.triggeredMessages.has('bridge')) {
+                            showMessage(GAME_CONFIG.MESSAGES.READY.ar);
+                            this.triggeredMessages.add('bridge');
+                        }
+                        if (key === 'POND' && !this.triggeredMessages.has('pond')) {
+                            showMessage(GAME_CONFIG.MESSAGES.PROGRESS1.ar);
+                            this.triggeredMessages.add('pond');
+                        }
+                        if (key === 'MEADOW' && !this.triggeredMessages.has('meadow')) {
+                            showMessage(GAME_CONFIG.MESSAGES.PROGRESS2.ar);
+                            this.triggeredMessages.add('meadow');
+                        }
+                        if (key === 'FOREST' && !this.triggeredMessages.has('forest')) {
+                            showMessage(GAME_CONFIG.MESSAGES.LOVE1.ar);
+                            this.triggeredMessages.add('forest');
+                        }
+                    }
+                }
+            }
+
+            checkCakeProximity() {
+                if (this.physics.overlap(this.player, this.cakeApproachZone)) {
+                    if (!this.triggeredMessages.has('approaching_cake')) {
+                        showMessage(GAME_CONFIG.MESSAGES.LOVE2.ar);
+                        this.triggeredMessages.add('approaching_cake');
+                    }
+                }
+
+                if (this.physics.overlap(this.player, this.cakeZone)) {
+                    if (!this.triggeredMessages.has('cake_reached')) {
+                        this.triggeredMessages.add('cake_reached');
+                        this.triggerEndingSequence();
+                    }
+                }
+            }
+
+            handleInteraction() {
+                const pressed = Phaser.Input.Keyboard.JustDown(this.wasd.interact) || 
+                               Phaser.Input.Keyboard.JustDown(this.wasd.space) ||
+                               interactPressed;
+                
+                if (pressed) {
+                    interactPressed = false;
+                }
+            }
+
+            triggerEndingSequence() {
+                if (this.gameEnded) return;
+                this.gameEnded = true;
+                this.player.body.setVelocity(0);
+                this.playerVelocity = { x: 0, y: 0 };
+
+                showMessage(GAME_CONFIG.MESSAGES.FINAL.ar);
+
+                this.time.delayedCall(3000, () => {
+                    triggerEnding();
+                });
+            }
+        }
+    </script>
+</body>
+</html>
